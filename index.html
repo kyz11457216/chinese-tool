@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⭐ 華語教學小幫手工具箱 | 暖心互動學習樂園</title>
+    <style>
+        :root {
+            --bg-cream: #FFFDF7;
+            --card-bg: #FFFFFF;
+            --warm-orange: #FF8C42;
+            --peach-soft: #FFE8D6;
+            --mint-cute: #2EC4B6;
+            --text-brown: #4A3525;
+            --text-muted: #7F6351;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
+        body {
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            color: var(--text-brown);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #FF9F1C 0%, #FFBF69 100%);
+            color: white;
+            padding: 3rem 1.5rem;
+            text-align: center;
+            border-bottom-left-radius: 36px;
+            border-bottom-right-radius: 36px;
+            box-shadow: 0 8px 20px rgba(255, 159, 28, 0.25);
+        }
+        header h1 { font-size: 2.2rem; margin-bottom: 0.5rem; text-shadow: 2px 2px 0px rgba(180, 83, 9, 0.2); }
+        header p { font-size: 1.05rem; opacity: 0.98; max-width: 680px; margin: 0 auto; }
+        .badge-lesson {
+            display: inline-block;
+            background: #FFFBEB;
+            color: #D97706;
+            font-weight: bold;
+            padding: 0.4rem 1.2rem;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            margin-top: 1.1rem;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+        .container { max-width: 1080px; margin: 2.2rem auto; padding: 0 1.5rem; }
+        .corpus-box {
+            background: #FFF9EB;
+            border: 2.5px dashed #FBBF24;
+            border-radius: 22px;
+            padding: 1.4rem 1.6rem;
+            margin-bottom: 2.2rem;
+        }
+        .corpus-box h4 { color: #D97706; margin-bottom: 0.4rem; font-size: 1.1rem; }
+        .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+        .tag {
+            background: white;
+            border: 1.5px solid #FCD34D;
+            padding: 0.25rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            color: #92400E;
+            font-weight: 500;
+        }
+        .section-title {
+            font-size: 1.35rem;
+            color: var(--text-brown);
+            margin: 2rem 0 1.2rem;
+            padding: 0.5rem 1.1rem;
+            background: var(--peach-soft);
+            border-radius: 16px;
+            display: inline-block;
+        }
+        .section-title.advanced { background: #CCFBF1; color: #0F766E; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.6rem;
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.08);
+            border: 2px solid #FDE68A;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(255, 140, 66, 0.18); }
+        .card.adv { border-color: #99F6E4; box-shadow: 0 6px 16px rgba(46, 196, 182, 0.08); }
+        .card-num {
+            display: inline-block;
+            background: #FEF3C7;
+            color: #D97706;
+            font-weight: bold;
+            padding: 0.25rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+        }
+        .card.adv .card-num { background: #CCFBF1; color: #0D9488; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 0.6rem; color: var(--text-brown); }
+        .card p { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .star-btn {
+            display: block;
+            text-align: center;
+            background: linear-gradient(135deg, #FF9F1C 0%, #FF7B00 100%);
+            color: white;
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 999px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #D97706;
+            transition: all 0.15s;
+        }
+        .star-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+        .star-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D97706; }
+        .card.adv .star-btn { background: linear-gradient(135deg, #2EC4B6 0%, #0D9488 100%); box-shadow: 0 4px 0 #0F766E; }
+        footer { text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.92rem; margin-top: 3rem; }
+        .click-star { position: fixed; pointer-events: none; font-size: 1.3rem; animation: popStar 0.75s ease-out forwards; z-index: 9999; }
+        @keyframes popStar { 0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(180deg); } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🥭 華語文暖心互動教學工具箱 ✨</h1>
+    <p>點選卡片即看解析！結合翻轉閃卡、句型重組與情境填空，讓華語課堂充滿星星驚喜 ⭐</p>
+    <div class="badge-lesson">⭐ 示範課文：臺灣的水果真好吃（如玉 & 月美對話）⭐</div>
+</header>
+
+<div class="container">
+    <div class="corpus-box">
+        <h4>📖 本專案內建核心教學語料（全工具皆支援直接點選互動）</h4>
+        <p style="font-size: 0.94rem; color: #78350F;"><strong>🌟 目標生詞（12詞）：</strong>黃色、水果、芒果、塊、吃吃看、香、甜、紅色、西瓜、以前、越南、機會</p>
+        <div class="tags">
+            <span class="tag">✨ 語法 1：動詞重疊 + 看（嘗試）</span>
+            <span class="tag">✨ 語法 2：狀態動詞重疊（加強）</span>
+            <span class="tag">✨ 語法 3：情況變化：句尾「了」</span>
+        </div>
+    </div>
+
+    <div><h2 class="section-title">🌟 【基礎必備 5 項工具】點選式生詞、語法與任務互動</h2></div>
+    <div class="grid">
+        <div class="card">
+            <div>
+                <span class="card-num">⭐ 工具 01</span>
+                <h3>互動生詞閃卡寶盒</h3>
+                <p>點選任一生詞按鈕或點擊閃卡翻面，直接顯示拼音、詞性、英文解釋與課文例句，支援語音朗讀！</p>
+            </div>
+            <a href="tool1.html" class="star-btn">✨ 開啟工具 1 ⭐</a>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="card-num">⭐ 工具 02</span>
+                <h3>語法積木點選與句型重組</h3>
+                <p>點選語法結構的每個積木塊直接看白話解析，並透過點擊字卡完成「句型重組」闖關練習！</p>
+            </div>
+            <a href="tool2.html" class="star-btn">✨ 開啟工具 2 ⭐</a>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="card-num">⭐ 工具 03</span>
+                <h3>生詞視覺表徵圖卡＆情境配對</h3>
+                <p>點選每個生詞（芒果、西瓜、香香的、甜甜的…），直接顯示專屬視覺示意圖卡、感官聯想與圖文配對填空。</p>
+            </div>
+            <a href="tool3.html" class="star-btn">✨ 開啟工具 3 ⭐</a>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="card-num">⭐ 工具 04</span>
+                <h3>課文點選式 TBCL 等級透視鏡</h3>
+                <p>直接點擊對話課文中的任一生詞，立刻彈出臺灣華語文能力基準（TBCL）等級解析，並附國教院官方查詢連結。</p>
+            </div>
+            <a href="tool4.html" class="star-btn">✨ 開啟工具 4 ⭐</a>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="card-num">⭐ 工具 05</span>
+                <h3>Information Gap 互動資訊差任務</h3>
+                <p>點選切換 Student A / Student B 角色卡，透過口說互問後直接點擊空格填入答案，支援一鍵列印學習單。</p>
+            </div>
+            <a href="tool5.html" class="star-btn">✨ 開啟工具 5 ⭐</a>
+        </div>
+    </div>
+
+    <div><h2 class="section-title advanced">🌈 【進階決勝 2 項工具】針對 L2 學習痛點自主研發</h2></div>
+    <div class="grid">
+        <div class="card adv">
+            <div>
+                <span class="card-num">🌟 自創工具 A</span>
+                <h3>量詞＆味覺重疊點選填空道場</h3>
+                <p>針對外籍生「一塊/顆/個」與「香香的/甜甜的」痛點，點選選項直接填空，即時獲得星星鼓勵與偏誤解析。</p>
+            </div>
+            <a href="tool6.html" class="star-btn">✨ 開啟進階工具 A ⭐</a>
+        </div>
+
+        <div class="card adv">
+            <div>
+                <span class="card-num">🌟 自創工具 B</span>
+                <h3>變化「了」時間軸與句型重組</h3>
+                <p>點選「過去 vs. 現在」按鈕體會情況變化語氣，並透過點選字卡重組「以前不…，現在…了」完整句子。</p>
+            </div>
+            <a href="tool7.html" class="star-btn">✨ 開啟進階工具 B ⭐</a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    🥭 華語文數位教學課程作業專案 ｜ 點選每個元件都有小星星魔法喔 ✨
+</footer>
+
+<script>
+    document.addEventListener('click', function(e) {
+        const stars = ['⭐', '✨', '🌟', '💛'];
+        for (let i = 0; i < 5; i++) {
+            const star = document.createElement('span');
+            star.className = 'click-star';
+            star.textContent = stars[Math.floor(Math.random() * stars.length)];
+            star.style.left = (e.clientX - 10) + 'px';
+            star.style.top = (e.clientY - 10) + 'px';
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 30 + Math.random() * 45;
+            star.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+            star.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 750);
+        }
+    });
+</script>
+</body>
+</html>
