@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⭐ 工具 2：語法積木點選與聽力句型重組（教師自由客製版）</title>
+    <style>
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px);
+            background-size: 26px 26px;
+            color: #4A3525;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 920px; margin: 0 auto; background: white; padding: 30px;
+            border-radius: 28px; border: 2.5px solid #FDE68A;
+            box-shadow: 0 8px 24px rgba(255, 159, 28, 0.12);
+        }
+        .nav a {
+            display: inline-block; text-decoration: none; color: #D97706; background: #FEF3C7;
+            padding: 6px 16px; border-radius: 999px; font-weight: bold; font-size: 0.92rem;
+        }
+        h1 { color: #EA580C; border-bottom: 2.5px dashed #FCD34D; padding-bottom: 12px; margin-top: 15px; }
+
+        details.teacher-panel {
+            background: #FFFBEB; border: 2.5px solid #F59E0B; border-radius: 20px;
+            padding: 14px 18px; margin: 16px 0 22px 0;
+        }
+        details.teacher-panel summary { font-weight: bold; color: #B45309; cursor: pointer; font-size: 1.05rem; }
+        .steps-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px 0; }
+        .step-chip {
+            background: white; border: 1.5px solid #FCD34D; color: #92400E;
+            padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
+        }
+        .prompt-box, .import-box {
+            width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.88rem;
+            padding: 12px; border-radius: 12px; border: 1.5px solid #FCD34D; margin: 8px 0;
+            background: white; color: #4A3525;
+        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+        .panel-btn {
+            background: #FF8C42; color: white; border: none; padding: 7px 16px;
+            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 0.9rem;
+        }
+        .panel-btn.mint { background: #0D9488; }
+        .panel-btn.ghost { background: white; color: #78350F; border: 1.5px solid #FCD34D; }
+
+        .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+        .tab-btn {
+            background: #FFFBEB; border: 2px solid #FCD34D; padding: 10px 18px; border-radius: 999px;
+            font-weight: bold; cursor: pointer; color: #78350F; font-size: 0.95rem;
+        }
+        .tab-btn.active { background: #FF8C42; color: white; border-color: #EA580C; }
+
+        .block-stage { background: #FFF7ED; border: 2.5px solid #FDBA74; border-radius: 22px; padding: 22px; text-align: center; }
+        .blocks-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 15px 0; }
+        .g-block {
+            background: white; border: 3px solid #FF9F1C; border-radius: 16px; padding: 14px 22px;
+            font-size: 1.25rem; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 0 #F59E0B;
+        }
+        .g-block.selected { background: #FF9F1C; color: white; }
+        .explain-bubble {
+            background: white; border-radius: 16px; padding: 15px 20px; margin-top: 15px;
+            border-left: 6px solid #2EC4B6; text-align: left; font-size: 1.02rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); line-height: 1.6;
+        }
+
+        .scramble-box { margin-top: 28px; background: #F0FDFA; border: 2.5px dashed #5EEAD4; border-radius: 22px; padding: 22px; }
+        .scramble-top {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            background: white; padding: 12px 18px; border-radius: 16px; border: 2px solid #99F6E4;
+        }
+        .answer-slot {
+            min-height: 60px; background: white; border: 2.5px solid #5EEAD4; border-radius: 16px;
+            padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0;
+        }
+        .word-bank { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .word-chip {
+            background: #CCFBF1; border: 2px solid #2EC4B6; color: #0F766E; padding: 8px 16px;
+            border-radius: 999px; font-weight: bold; font-size: 1.05rem; cursor: pointer;
+        }
+        .word-chip.used { opacity: 0.35; pointer-events: none; }
+        .ans-chip { background: #FF9F1C; color: white; padding: 8px 16px; border-radius: 999px; font-weight: bold; font-size: 1.05rem; cursor: pointer; }
+        .star-btn {
+            background: linear-gradient(135deg, #2EC4B6 0%, #0D9488 100%);
+            color: white; border: none; padding: 10px 22px; border-radius: 999px;
+            font-size: 0.98rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #0F766E; margin-right: 8px;
+        }
+        .star-btn.orange { background: linear-gradient(135deg, #FF9F1C 0%, #FF7B00 100%); box-shadow: 0 4px 0 #D97706; }
+        .star-btn.listen { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); box-shadow: 0 4px 0 #B45309; margin-right: 0; }
+        .feedback-card { margin-top: 14px; padding: 14px 18px; border-radius: 16px; font-weight: bold; font-size: 1rem; line-height: 1.6; display: none; }
+        .click-star { position: fixed; pointer-events: none; font-size: 1.2rem; animation: popStar 0.7s ease-out forwards; z-index: 9999; }
+        @keyframes popStar { 0% { opacity: 1; transform: translate(0, 0) scale(0.6); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav"><a href="index.html">⭐ ← 返回暖心工具箱首頁</a></div>
+    <h1>🧩 工具 2：語法積木點選與聽力句型重組 ✨</h1>
+    <p><strong>第一步：</strong>點選語法公式中的每一個積木，直接看白話解析！<br><strong>第二步：</strong>不看中文提示，<strong>點擊「🔊 聽句子發音」</strong>並排好打亂的字卡（排錯會有提示詞喔）！</p>
+
+    <details class="teacher-panel" open>
+        <summary>👩‍🏫 教師專屬 AI 備課區（點我展開／收合）</summary>
+        <div class="steps-row">
+            <span class="step-chip">Step 1 複製 Prompt</span>
+            <span class="step-chip">Step 2 貼給 AI 並填入語法</span>
+            <span class="step-chip">Step 3 貼回 JSON 按套用</span>
+        </div>
+        <textarea class="prompt-box" id="aiPrompt" rows="7" readonly>請擔任對外華語教學設計師，根據我提供的目標語法與課文，設計 2~3 組語法積木與聽力重組題目，嚴格只輸出 JSON 陣列格式（不要有任何多餘說明文字）。格式如下：
+[
+  {
+    "title": "⭐ 語法 1：語法名稱",
+    "blocks": [
+      { "label": "積木1標題", "speak": "示範語音", "desc": "💡 <strong>積木說明：</strong>白話解釋" },
+      { "label": "＋ 積木2標題", "speak": "示範語音", "desc": "💡 <strong>積木說明：</strong>白話解釋" },
+      { "label": "例：完整例句", "speak": "完整例句", "desc": "📖 <strong>課文情境：</strong>情境說明" }
+    ],
+    "fullSpeak": "重組題目標完整句子",
+    "words": ["詞塊1", "詞塊2", "詞塊3", "詞塊4"],
+    "scrambled": ["打亂詞塊3", "打亂詞塊1", "打亂詞塊4", "打亂詞塊2"],
+    "ruleTip": "🔑 <strong>語法提示詞：</strong>說明正確的語序規則"
+  }
+]
+【請貼上您的目標語法或課文】：(在此貼上)</textarea>
+        <div class="btn-row">
+            <button class="panel-btn" onclick="copyPrompt()">📋 一鍵複製 Prompt</button>
+        </div>
+        <textarea class="import-box" id="jsonInput" rows="4" placeholder="在此貼上 AI 輸出的 [ { ... } ] JSON 內容..."></textarea>
+        <div class="btn-row">
+            <button class="panel-btn mint" onclick="applyCustomData()">✨ 套用我的語法積木</button>
+            <button class="panel-btn ghost" onclick="clearInput()">🧹 清空輸入框</button>
+            <button class="panel-btn ghost" onclick="resetSample()">↺ 恢復示範範例</button>
+        </div>
+    </details>
+
+    <div class="tabs" id="tabsRow"></div>
+
+    <div class="block-stage">
+        <div style="font-weight:bold; color:#D97706;">👇 點擊下方每一個積木方塊，查看功能說明：</div>
+        <div class="blocks-row" id="blocksRow"></div>
+        <div class="explain-bubble" id="explainBubble">✨ 請點擊上方的語法積木喔！</div>
+    </div>
+
+    <div class="scramble-box">
+        <div class="scramble-top">
+            <div>
+                <h3 style="color:#0F766E; margin:0;">🎧 聽力＋字卡・句型重組挑戰</h3>
+                <span style="font-size:0.88rem; color:#57534e;">不直接顯示中文句子，請聽發音後點選字卡排列！</span>
+            </div>
+            <button class="star-btn listen" onclick="listenTarget(event)">🔊 聽目標句子發音 ⭐</button>
+        </div>
+        <div class="answer-slot" id="answerSlot"></div>
+        <div class="word-bank" id="wordBank"></div>
+        <div>
+            <button class="star-btn" onclick="checkScramble(event)">✨ 檢查答案 ⭐</button>
+            <button class="star-btn orange" onclick="resetScramble(event)">🔄 重新排列 ⭐</button>
+        </div>
+        <div class="feedback-card" id="scrambleResult"></div>
+    </div>
+</div>
+
+<script>
+    const defaultGrammar = [
+        {
+            title: "⭐ 範例語法：主語 ＋ 想 ＋ 動詞",
+            blocks: [
+                { label: "主語 (我 / 他)", speak: "我", desc: "💡 <strong>主語：</strong>發出動作的人，例如「我、你、老師」。" },
+                { label: "＋ 想", speak: "我想", desc: "💡 <strong>能願動詞「想」：</strong>放在動詞前面，表示意願或希望。" },
+                { label: "＋ 動詞 (去臺灣)", speak: "我想去臺灣。", desc: "📖 <strong>範例情境：</strong>表達自己未來的計畫或願望。" }
+            ],
+            fullSpeak: "明天我想去圖書館看書。",
+            words: ["明天", "我想", "去圖書館", "看書。"],
+            scrambled: ["去圖書館", "看書。", "明天", "我想"],
+            ruleTip: "🔑 <strong>語法提示詞：</strong>時間詞「<strong>明天</strong>」放前面 ➔ 主語與意願「<strong>我想</strong>」 ➔ 地點動作「<strong>去圖書館看書。</strong>」"
+        }
+    ];
+    let grammarData = JSON.parse(JSON.stringify(defaultGrammar));
+    let curG = 0, selectedWords = [];
+
+    function copyPrompt() {
+        navigator.clipboard.writeText(document.getElementById('aiPrompt').value);
+        alert("✅ 已複製 Prompt！請貼給 AI 並填入您的目標語法。");
+    }
+    function clearInput() { document.getElementById('jsonInput').value = ''; }
+    function resetSample() {
+        grammarData = JSON.parse(JSON.stringify(defaultGrammar));
+        curG = 0; renderTabs(); renderBlocks(); resetScramble();
+    }
+    function applyCustomData() {
+        try {
+            const parsed = JSON.parse(document.getElementById('jsonInput').value.trim());
+            if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
+            grammarData = parsed;
+            curG = 0; renderTabs(); renderBlocks(); resetScramble();
+            alert("🎉 已成功套用您的語法積木與重組題目！");
+        } catch {
+            alert("❌ JSON 格式不太對喔！請確認有完整複製從 [ 到 ] 的內容。");
+        }
+    }
+    function speakText(txt) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'zh-TW'; u.rate = 0.88;
+        speechSynthesis.speak(u);
+    }
+    function listenTarget(e) { burstStars(e); speakText(grammarData[curG].fullSpeak); }
+    function burstStars(e) {
+        if (!e) return;
+        const stars = ['⭐', '✨', '🌟'];
+        for (let i = 0; i < 6; i++) {
+            const s = document.createElement('span');
+            s.className = 'click-star';
+            s.textContent = stars[i % stars.length];
+            s.style.left = e.clientX + 'px';
+            s.style.top = e.clientY + 'px';
+            const a = Math.random() * Math.PI * 2;
+            const d = 25 + Math.random() * 40;
+            s.style.setProperty('--tx', Math.cos(a) * d + 'px');
+            s.style.setProperty('--ty', Math.sin(a) * d + 'px');
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 700);
+        }
+    }
+    function renderTabs() {
+        const tabs = document.getElementById('tabsRow');
+        tabs.innerHTML = '';
+        grammarData.forEach((g, idx) => {
+            const b = document.createElement('button');
+            b.className = 'tab-btn' + (idx === curG ? ' active' : '');
+            b.textContent = g.title || `⭐ 語法 ${idx + 1}`;
+            b.onclick = (e) => { burstStars(e); curG = idx; renderTabs(); renderBlocks(); resetScramble(); };
+            tabs.appendChild(b);
+        });
+    }
+    function renderBlocks() {
+        const row = document.getElementById('blocksRow');
+        row.innerHTML = '';
+        const data = grammarData[curG];
+        data.blocks.forEach((b, i) => {
+            const div = document.createElement('div');
+            div.className = 'g-block' + (i === 0 ? ' selected' : '');
+            div.textContent = b.label;
+            div.onclick = (e) => {
+                burstStars(e); speakText(b.speak);
+                document.querySelectorAll('.g-block').forEach(el => el.classList.remove('selected'));
+                div.classList.add('selected');
+                document.getElementById('explainBubble').innerHTML = b.desc;
+            };
+            row.appendChild(div);
+        });
+        document.getElementById('explainBubble').innerHTML = data.blocks[0].desc;
+    }
+    function resetScramble(e) {
+        if (e) burstStars(e);
+        selectedWords = [];
+        document.getElementById('scrambleResult').style.display = 'none';
+        renderScrambleUI();
+    }
+    function renderScrambleUI() {
+        const slot = document.getElementById('answerSlot');
+        const bank = document.getElementById('wordBank');
+        slot.innerHTML = selectedWords.length === 0 ? '<span style="color:#94A3B8; font-size:0.9rem;">點擊「🔊 聽目標句子發音」，再點選下方字卡排成正確句子...</span>' : '';
+        selectedWords.forEach((item, idx) => {
+            const span = document.createElement('span');
+            span.className = 'ans-chip';
+            span.textContent = item.text;
+            span.onclick = (e) => { burstStars(e); selectedWords.splice(idx, 1); renderScrambleUI(); };
+            slot.appendChild(span);
+        });
+        bank.innerHTML = '';
+        grammarData[curG].scrambled.forEach((w, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'word-chip' + (selectedWords.some(s => s.origIdx === idx) ? ' used' : '');
+            btn.textContent = `⭐ ${w}`;
+            btn.onclick = (e) => { burstStars(e); selectedWords.push({ text: w, origIdx: idx }); renderScrambleUI(); };
+            bank.appendChild(btn);
+        });
+    }
+    function checkScramble(e) {
+        burstStars(e);
+        const task = grammarData[curG];
+        const res = document.getElementById('scrambleResult');
+        res.style.display = 'block';
+        if (selectedWords.length < task.words.length) {
+            res.style.background = '#FEF3C7'; res.style.color = '#92400E';
+            res.innerHTML = `💡 句子還沒排完喔！還有 ${task.words.length - selectedWords.length} 張字卡沒有放進去～`;
+            return;
+        }
+        const userStr = selectedWords.map(s => s.text).join('');
+        const targetStr = task.words.join('');
+        if (userStr === targetStr) {
+            speakText(task.fullSpeak);
+            res.style.background = '#DCFCE7'; res.style.color = '#166534';
+            res.innerHTML = `🎉 <strong>恭喜答對！語序完全正確！⭐⭐⭐</strong><br><div style="margin-top:6px; font-weight:normal; color:#14532D;">${task.ruleTip}</div>`;
+        } else {
+            res.style.background = '#FEE2E2'; res.style.color = '#991B1B';
+            res.innerHTML = `❌ <strong>順序還差一點點喔！</strong>（點擊上方橘色字卡可退回重排）<br><div style="margin-top:6px; font-weight:normal; color:#4A3525;">${task.ruleTip}</div>`;
+        }
+    }
+
+    renderTabs(); renderBlocks(); resetScramble();
+</script>
+</body>
+</html>

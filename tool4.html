@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⭐ 工具 4：課文點選式 TBCL 等級透視鏡（教師自由客製版）</title>
+    <style>
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px);
+            background-size: 26px 26px;
+            color: #4A3525;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 28px;
+            border: 2.5px solid #FDE68A;
+            box-shadow: 0 8px 24px rgba(255, 159, 28, 0.12);
+        }
+        .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .nav a {
+            display: inline-block; text-decoration: none; color: #D97706; background: #FEF3C7;
+            padding: 6px 16px; border-radius: 999px; font-weight: bold; font-size: 0.92rem;
+        }
+        .nav a.naer { background: #CCFBF1; color: #0F766E; }
+        h1 { color: #EA580C; border-bottom: 2.5px dashed #FCD34D; padding-bottom: 12px; margin-top: 15px; }
+
+        /* 教師 AI 備課摺疊區 */
+        details.teacher-panel {
+            background: #FFFBEB; border: 2.5px solid #F59E0B; border-radius: 20px;
+            padding: 14px 18px; margin: 16px 0 22px 0;
+        }
+        details.teacher-panel summary { font-weight: bold; color: #B45309; cursor: pointer; font-size: 1.05rem; }
+        .steps-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px 0; }
+        .step-chip {
+            background: white; border: 1.5px solid #FCD34D; color: #92400E;
+            padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
+        }
+        .prompt-box, .import-box {
+            width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.88rem;
+            padding: 12px; border-radius: 12px; border: 1.5px solid #FCD34D; margin: 8px 0;
+            background: white; color: #4A3525;
+        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+        .panel-btn {
+            background: #FF8C42; color: white; border: none; padding: 7px 16px;
+            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 0.9rem;
+        }
+        .panel-btn.mint { background: #0D9488; }
+        .panel-btn.ghost { background: white; color: #78350F; border: 1.5px solid #FCD34D; }
+
+        .legend { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; font-size: 0.9rem; }
+        .leg-item { padding: 4px 12px; border-radius: 999px; font-weight: bold; }
+        .lv1 { background: #DCFCE7; color: #166534; border: 1.5px solid #86EFAC; }
+        .lv2 { background: #FEF3C7; color: #92400E; border: 1.5px solid #FCD34D; }
+        .lv3 { background: #FFE4E6; color: #9F1239; border: 1.5px solid #FDA4AF; }
+
+        .dialogue-box {
+            background: #FFFBEB; border: 2.5px solid #FDE68A; border-radius: 22px;
+            padding: 22px; line-height: 2.3; font-size: 1.15rem; margin: 18px 0;
+        }
+        .dialogue-box p { margin: 6px 0; }
+        .speaker { font-weight: bold; color: #EA580C; margin-right: 6px; }
+        .w-token {
+            padding: 3px 10px; border-radius: 12px; cursor: pointer; font-weight: bold;
+            transition: 0.15s; display: inline-block; margin: 0 2px;
+        }
+        .w-token:hover { transform: scale(1.08); box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
+
+        .detail-panel {
+            background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 100%);
+            border: 3px solid #FF9F1C; border-radius: 22px; padding: 20px 24px;
+            box-shadow: 0 6px 18px rgba(255, 159, 28, 0.15);
+        }
+        .detail-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+        .detail-word { font-size: 1.8rem; font-weight: bold; color: #4A3525; }
+        .click-star { position: fixed; pointer-events: none; font-size: 1.2rem; animation: popStar 0.7s ease-out forwards; z-index: 9999; }
+        @keyframes popStar { 0% { opacity: 1; transform: translate(0, 0) scale(0.6); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="index.html">⭐ ← 返回暖心工具箱首頁</a>
+        <a href="https://coct.naer.edu.tw/" target="_blank" class="naer">🔗 前往國教院 TBCL 官方查詢系統 ↗ ⭐</a>
+    </div>
+    <h1>🔍 工具 4：課文點選式 TBCL 詞彙等級透視鏡 ✨</h1>
+    <p><strong>直接點擊下方對話課文中的任一彩色生詞</strong>，立刻查看該詞在《臺灣華語文能力基準 (TBCL)》中的難度分級與備課建議！</p>
+
+    <details class="teacher-panel" open>
+        <summary>👩‍🏫 教師專屬 AI 備課區（點我展開／收合）</summary>
+        <div class="steps-row">
+            <span class="step-chip">Step 1 複製 Prompt</span>
+            <span class="step-chip">Step 2 貼給 AI 並換上課文</span>
+            <span class="step-chip">Step 3 貼回 JSON 按套用</span>
+        </div>
+        <textarea class="prompt-box" id="aiPrompt" rows="8" readonly>請擔任對外華語教學設計師，幫我分析以下課文中的核心生詞 TBCL 等級（第1級=lv1、第2級=lv2、第3級以上=lv3），並嚴格只輸出 JSON 物件格式（不要有多餘文字）。
+課文句子請用 [[生詞]] 標記要點選的詞彙。格式如下：
+{
+  "lines": [
+    { "speaker": "👩 A：", "text": "你今天想去[[圖書館]]看書嗎？" },
+    { "speaker": "👦 B：", "text": "好啊，要是有[[機會]]我想去看看。" }
+  ],
+  "tbclDB": {
+    "圖書館": { "pinyin": "túshūguǎn", "lvClass": "lv1", "lvText": "🟢 TBCL 第 1 級", "pos": "名詞 (N)", "tip": "教師備課建議" },
+    "機會": { "pinyin": "jīhuì", "lvClass": "lv3", "lvText": "🔴 TBCL 第 3 級（進階）", "pos": "名詞 (N)", "tip": "教師備課建議" }
+  }
+}
+【請貼上您的課文】：(在此貼上課文)</textarea>
+        <div class="btn-row">
+            <button class="panel-btn" onclick="copyPrompt()">📋 一鍵複製 Prompt</button>
+        </div>
+        <textarea class="import-box" id="jsonInput" rows="4" placeholder="在此貼上 AI 輸出的 { ... } JSON 內容..."></textarea>
+        <div class="btn-row">
+            <button class="panel-btn mint" onclick="applyCustomData()">✨ 套用我的課文</button>
+            <button class="panel-btn ghost" onclick="clearInput()">🧹 清空輸入框</button>
+            <button class="panel-btn ghost" onclick="resetSample()">↺ 恢復示範範例</button>
+        </div>
+    </details>
+
+    <div class="legend">
+        <span class="leg-item lv1">🟢 TBCL 第 1 級（基礎入門詞）</span>
+        <span class="leg-item lv2">🟡 TBCL 第 2 級（初級核心詞）</span>
+        <span class="leg-item lv3">🔴 TBCL 第 3 級 / 進階詞</span>
+    </div>
+
+    <div class="dialogue-box" id="dialogueBox"></div>
+
+    <div class="detail-panel" id="detailPanel">
+        <div class="detail-header">
+            <span class="detail-word" id="dWord">⭐ 圖書館 (túshūguǎn)</span>
+            <span class="leg-item lv1" id="dLevel">🟢 TBCL 第 1 級</span>
+        </div>
+        <p id="dInfo" style="margin: 6px 0; font-size: 1.02rem;"></p>
+        <p id="dTip" style="margin: 6px 0; color: #78350F;"></p>
+    </div>
+</div>
+
+<script>
+    const defaultLines = [
+        { speaker: "👩 A：", text: "你今天想去[[圖書館]]看書嗎？" },
+        { speaker: "👦 B：", text: "好啊，要是有[[機會]]我想去借一本中文書。" }
+    ];
+    const defaultDB = {
+        "圖書館": { pinyin: "túshūguǎn", lvClass: "lv1", lvText: "🟢 TBCL 第 1 級（基礎入門詞）", pos: "名詞 (N)", tip: "範例建議：第 1 級高頻地點詞，適合搭配「去＋地點＋動作」句型練習。" },
+        "機會": { pinyin: "jīhuì", lvClass: "lv3", lvText: "🔴 TBCL 第 3 級（進階詞彙）", pos: "名詞 (N)", tip: "範例建議：抽象名詞，建議以固定搭配「有機會」整塊教學。" }
+    };
+    let lines = JSON.parse(JSON.stringify(defaultLines));
+    let tbclDB = JSON.parse(JSON.stringify(defaultDB));
+
+    function copyPrompt() {
+        navigator.clipboard.writeText(document.getElementById('aiPrompt').value);
+        alert("✅ 已複製 Prompt！請貼給 AI 並填入您的課文。");
+    }
+    function clearInput() { document.getElementById('jsonInput').value = ''; }
+    function resetSample() {
+        lines = JSON.parse(JSON.stringify(defaultLines));
+        tbclDB = JSON.parse(JSON.stringify(defaultDB));
+        renderDialogue();
+        inspectWord(null, Object.keys(tbclDB)[0]);
+    }
+    function applyCustomData() {
+        try {
+            const parsed = JSON.parse(document.getElementById('jsonInput').value.trim());
+            if (!parsed.lines || !parsed.tbclDB) throw new Error();
+            lines = parsed.lines;
+            tbclDB = parsed.tbclDB;
+            renderDialogue();
+            const firstKey = Object.keys(tbclDB)[0];
+            if (firstKey) inspectWord(null, firstKey);
+            alert("🎉 已成功套用您的課文與 TBCL 分級解析！");
+        } catch {
+            alert("❌ JSON 格式不太對喔！請確認有完整複製從 { 到 } 的內容。");
+        }
+    }
+    function burstStars(e) {
+        if (!e) return;
+        const stars = ['⭐', '✨', '🌟'];
+        for (let i = 0; i < 6; i++) {
+            const s = document.createElement('span');
+            s.className = 'click-star';
+            s.textContent = stars[i % stars.length];
+            s.style.left = e.clientX + 'px';
+            s.style.top = e.clientY + 'px';
+            const a = Math.random() * Math.PI * 2;
+            const d = 25 + Math.random() * 40;
+            s.style.setProperty('--tx', Math.cos(a) * d + 'px');
+            s.style.setProperty('--ty', Math.sin(a) * d + 'px');
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 700);
+        }
+    }
+    function renderDialogue() {
+        const box = document.getElementById('dialogueBox');
+        box.innerHTML = '';
+        lines.forEach(line => {
+            const p = document.createElement('p');
+            const parsedText = line.text.replace(/\[\[(.*?)\]\]/g, (match, word) => {
+                const item = tbclDB[word];
+                const lv = item ? item.lvClass : 'lv2';
+                return `<span class="w-token ${lv}" onclick="inspectWord(event, '${word}')">${word}</span>`;
+            });
+            p.innerHTML = `<span class="speaker">${line.speaker}</span>${parsedText}`;
+            box.appendChild(p);
+        });
+    }
+    function inspectWord(e, w) {
+        burstStars(e);
+        const item = tbclDB[w];
+        if (!item) return;
+        document.getElementById('dWord').textContent = `⭐ ${w} (${item.pinyin})`;
+        const lvBadge = document.getElementById('dLevel');
+        lvBadge.className = `leg-item ${item.lvClass}`;
+        lvBadge.textContent = item.lvText;
+        document.getElementById('dInfo').innerHTML = `<strong>📌 詞性分類：</strong>${item.pos}`;
+        document.getElementById('dTip').innerHTML = `<strong>💡 教師備課與分級建議：</strong>${item.tip}`;
+    }
+
+    renderDialogue();
+    inspectWord(null, Object.keys(tbclDB)[0]);
+</script>
+</body>
+</html>

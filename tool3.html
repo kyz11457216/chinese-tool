@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⭐ 工具 3：生詞視覺表徵圖卡＆情境配對（教師自由客製版）</title>
+    <style>
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px);
+            background-size: 26px 26px;
+            color: #4A3525;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 920px; margin: 0 auto; background: white; padding: 30px;
+            border-radius: 28px; border: 2.5px solid #FDE68A;
+            box-shadow: 0 8px 24px rgba(255, 159, 28, 0.12);
+        }
+        .nav a {
+            display: inline-block; text-decoration: none; color: #D97706; background: #FEF3C7;
+            padding: 6px 16px; border-radius: 999px; font-weight: bold; font-size: 0.92rem;
+        }
+        h1 { color: #EA580C; border-bottom: 2.5px dashed #FCD34D; padding-bottom: 12px; margin-top: 15px; }
+
+        details.teacher-panel {
+            background: #FFFBEB; border: 2.5px solid #F59E0B; border-radius: 20px;
+            padding: 14px 18px; margin: 16px 0 22px 0;
+        }
+        details.teacher-panel summary { font-weight: bold; color: #B45309; cursor: pointer; font-size: 1.05rem; }
+        .steps-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px 0; }
+        .step-chip {
+            background: white; border: 1.5px solid #FCD34D; color: #92400E;
+            padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
+        }
+        .prompt-box, .import-box {
+            width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.88rem;
+            padding: 12px; border-radius: 12px; border: 1.5px solid #FCD34D; margin: 8px 0;
+            background: white; color: #4A3525;
+        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+        .panel-btn {
+            background: #FF8C42; color: white; border: none; padding: 7px 16px;
+            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 0.9rem;
+        }
+        .panel-btn.mint { background: #0D9488; }
+        .panel-btn.ghost { background: white; color: #78350F; border: 1.5px solid #FCD34D; }
+
+        .tab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 10px; margin: 18px 0; }
+        .v-btn {
+            background: #FFFBEB; border: 2px solid #FCD34D; border-radius: 16px; padding: 10px 8px;
+            font-weight: bold; color: #78350F; cursor: pointer; transition: 0.2s; font-size: 0.98rem;
+        }
+        .v-btn.active { background: #FF8C42; color: white; border-color: #EA580C; box-shadow: 0 4px 10px rgba(234,88,12,0.25); }
+
+        .visual-stage {
+            display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: center;
+            background: linear-gradient(135deg, #FFF7ED 0%, #FFFBEB 100%);
+            border: 3px solid #FDBA74; border-radius: 24px; padding: 24px; margin-top: 15px;
+        }
+        @media (max-width: 680px) { .visual-stage { grid-template-columns: 1fr; } }
+        .art-box {
+            background: white; border-radius: 20px; height: 220px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; border: 2px dashed #FB923C; position: relative;
+            box-shadow: inset 0 0 20px rgba(255, 183, 3, 0.15); cursor: pointer;
+        }
+        .art-main { font-size: 5rem; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.1)); animation: float 3s ease-in-out infinite; }
+        .art-sub { font-size: 1.4rem; margin-top: 8px; letter-spacing: 6px; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        .info-panel h2 { margin: 6px 0 8px 0; color: #EA580C; font-size: 1.55rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .tag-badge { display: inline-block; background: #FF9F1C; color: white; padding: 3px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; }
+        .info-card { background: white; padding: 12px 15px; border-radius: 14px; margin-bottom: 10px; border-left: 4px solid #F59E0B; font-size: 0.96rem; }
+        .speak-pill {
+            background: linear-gradient(135deg, #2EC4B6 0%, #0D9488 100%);
+            color: white; border: none; padding: 6px 14px; border-radius: 999px;
+            font-size: 0.88rem; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #0F766E;
+        }
+
+        .match-box { margin-top: 28px; background: #F0FDFA; border: 2.5px dashed #5EEAD4; border-radius: 22px; padding: 22px; }
+        .match-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .blank-slot {
+            display: inline-block; min-width: 85px; padding: 2px 12px; border-bottom: 3px solid #0D9488;
+            color: #0F766E; font-weight: bold; text-align: center; background: white; border-radius: 8px;
+        }
+        .opt-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+        .star-opt {
+            background: white; border: 2px solid #2EC4B6; color: #0F766E; padding: 8px 18px;
+            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 1rem;
+        }
+        .click-star { position: fixed; pointer-events: none; font-size: 1.2rem; animation: popStar 0.7s ease-out forwards; z-index: 9999; }
+        @keyframes popStar { 0% { opacity: 1; transform: translate(0, 0) scale(0.6); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav"><a href="index.html">⭐ ← 返回暖心工具箱首頁</a></div>
+    <h1>🎨 工具 3：生詞視覺表徵圖卡＆情境配對 ✨</h1>
+    <p>點選任一生詞按鈕，直接展開<strong>視覺表徵圖象與感官線索</strong>（可點擊聽發音），幫助外籍生不靠翻譯也能看圖秒懂詞義！</p>
+
+    <details class="teacher-panel" open>
+        <summary>👩‍🏫 教師專屬 AI 備課區（點我展開／收合）</summary>
+        <div class="steps-row">
+            <span class="step-chip">Step 1 複製 Prompt</span>
+            <span class="step-chip">Step 2 貼給 AI 並填入生詞</span>
+            <span class="step-chip">Step 3 貼回 JSON 按套用</span>
+        </div>
+        <textarea class="prompt-box" id="aiPrompt" rows="7" readonly>請擔任對外華語教學設計師，根據我提供的課文生詞，產出視覺表徵圖卡與情境配對題目，嚴格只輸出 JSON 物件格式（不要有多餘文字）。格式如下：
+{
+  "visualData": [
+    { "word": "生詞", "pinyin": "pīnyīn", "type": "視覺/味覺/名詞表徵", "main": "1個主Emoji", "sub": "3個輔助Emoji(空格分開)", "bg": "#FFFBEB", "visual": "視覺聯想線索描述", "ctx": "含<strong>生詞</strong>的對話例句", "speakCtx": "純文字對話例句" }
+  ],
+  "matchQuizzes": [
+    { "emoji": "提示Emoji組合", "qBefore": "空格前句子", "qAfter": "空格後句子", "ans": "正確答案", "opts": ["正確答案", "干擾1", "干擾2", "干擾3"] }
+  ]
+}
+【請貼上您的課文或生詞】：(在此貼上)</textarea>
+        <div class="btn-row">
+            <button class="panel-btn" onclick="copyPrompt()">📋 一鍵複製 Prompt</button>
+        </div>
+        <textarea class="import-box" id="jsonInput" rows="4" placeholder="在此貼上 AI 輸出的 { ... } JSON 內容..."></textarea>
+        <div class="btn-row">
+            <button class="panel-btn mint" onclick="applyCustomData()">✨ 套用我的視覺圖卡</button>
+            <button class="panel-btn ghost" onclick="clearInput()">🧹 清空輸入框</button>
+            <button class="panel-btn ghost" onclick="resetSample()">↺ 恢復示範範例</button>
+        </div>
+    </details>
+
+    <div class="tab-grid" id="btnGrid"></div>
+
+    <div class="visual-stage">
+        <div class="art-box" id="artBox" onclick="speakCurrentCard(event)">
+            <div class="art-main" id="artMain">☕</div>
+            <div class="art-sub" id="artSub">✨ ♨️ 🤎</div>
+            <div style="font-size:0.82rem; color:#D97706; margin-top:8px;">🔊 點擊圖卡聽生詞發音</div>
+        </div>
+        <div class="info-panel">
+            <span class="tag-badge" id="vType">具體名詞表徵</span>
+            <h2>
+                <span id="vTitle">咖啡 (kāfēi)</span>
+                <button class="speak-pill" onclick="speakCardContext(event)">🔊 聽情境例句 ⭐</button>
+            </h2>
+            <div class="info-card" id="vVisual"></div>
+            <div class="info-card" id="vContext"></div>
+        </div>
+    </div>
+
+    <div class="match-box">
+        <div class="match-header">
+            <h3 style="color:#0F766E; margin:0;">🌟 看圖點選填空小挑戰：</h3>
+            <button class="speak-pill" onclick="speakMatchQuiz(event)">🔊 聽題目發音 ⭐</button>
+        </div>
+        <div style="font-size:1.3rem; margin:12px 0 8px 0;" id="mEmoji"></div>
+        <p style="font-size:1.1rem; font-weight:bold;" id="mQuestion"></p>
+        <div class="opt-row" id="mOpts"></div>
+        <div id="mFeedback" style="margin-top:12px; font-weight:bold;"></div>
+    </div>
+</div>
+
+<script>
+    const defaultVisual = [
+        { word: "咖啡", pinyin: "kāfēi", type: "飲品視覺表徵（範例）", main: "☕", sub: "♨️ 🤎 ☀️", bg: "#FFFBEB", visual: "深褐色熱飲，早上喝了會讓人很有精神。", ctx: "早上我想喝一杯熱<strong>咖啡</strong>。", speakCtx: "早上我想喝一杯熱咖啡。" }
+    ];
+    const defaultQuizzes = [
+        { emoji: "☕ ＋ ♨️ ＋ 🌅", qBefore: "早上起床後，我習慣喝一杯熱 ", qAfter: " 。", ans: "咖啡", opts: ["咖啡", "蘋果", "書本", "椅子"] }
+    ];
+    let visualData = JSON.parse(JSON.stringify(defaultVisual));
+    let matchQuizzes = JSON.parse(JSON.stringify(defaultQuizzes));
+    let curVisualIdx = 0, curM = 0, matchSolved = false;
+
+    function copyPrompt() {
+        navigator.clipboard.writeText(document.getElementById('aiPrompt').value);
+        alert("✅ 已複製 Prompt！請貼給 AI 並填入您的課文或生詞。");
+    }
+    function clearInput() { document.getElementById('jsonInput').value = ''; }
+    function resetSample() {
+        visualData = JSON.parse(JSON.stringify(defaultVisual));
+        matchQuizzes = JSON.parse(JSON.stringify(defaultQuizzes));
+        curVisualIdx = 0; curM = 0; renderButtons(); showVisual(0); loadMatchQuiz();
+    }
+    function applyCustomData() {
+        try {
+            const parsed = JSON.parse(document.getElementById('jsonInput').value.trim());
+            if (!parsed.visualData || !parsed.matchQuizzes) throw new Error();
+            visualData = parsed.visualData; matchQuizzes = parsed.matchQuizzes;
+            curVisualIdx = 0; curM = 0; renderButtons(); showVisual(0); loadMatchQuiz();
+            alert("🎉 已成功套用您的視覺圖卡與配對題目！");
+        } catch {
+            alert("❌ JSON 格式不太對喔！請確認有完整複製從 { 到 } 的內容。");
+        }
+    }
+    function speakText(txt) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'zh-TW'; u.rate = 0.9;
+        speechSynthesis.speak(u);
+    }
+    function burstStars(e) {
+        if (!e) return;
+        const stars = ['⭐', '✨', '🌟'];
+        for (let i = 0; i < 6; i++) {
+            const s = document.createElement('span');
+            s.className = 'click-star';
+            s.textContent = stars[i % stars.length];
+            s.style.left = e.clientX + 'px';
+            s.style.top = e.clientY + 'px';
+            const a = Math.random() * Math.PI * 2;
+            const d = 25 + Math.random() * 40;
+            s.style.setProperty('--tx', Math.cos(a) * d + 'px');
+            s.style.setProperty('--ty', Math.sin(a) * d + 'px');
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 700);
+        }
+    }
+    function renderButtons() {
+        const grid = document.getElementById('btnGrid');
+        grid.innerHTML = '';
+        visualData.forEach((item, idx) => {
+            const b = document.createElement('button');
+            b.className = 'v-btn' + (idx === 0 ? ' active' : '');
+            b.textContent = `${item.main} ${item.word}`;
+            b.onclick = (e) => {
+                burstStars(e);
+                document.querySelectorAll('.v-btn').forEach(el => el.classList.remove('active'));
+                b.classList.add('active');
+                showVisual(idx); speakText(item.word);
+            };
+            grid.appendChild(b);
+        });
+    }
+    function showVisual(idx) {
+        curVisualIdx = idx;
+        const d = visualData[idx];
+        document.getElementById('artBox').style.background = d.bg || '#FFFBEB';
+        document.getElementById('artMain').textContent = d.main;
+        document.getElementById('artSub').textContent = d.sub;
+        document.getElementById('vType').textContent = `⭐ ${d.type}`;
+        document.getElementById('vTitle').textContent = `${d.word} (${d.pinyin})`;
+        document.getElementById('vVisual').innerHTML = `<strong>👁️ 視覺表徵線索：</strong>${d.visual}`;
+        document.getElementById('vContext').innerHTML = `<strong>💬 課堂情境對話：</strong>${d.ctx}`;
+    }
+    function speakCurrentCard(e) { burstStars(e); speakText(visualData[curVisualIdx].word); }
+    function speakCardContext(e) { burstStars(e); speakText(visualData[curVisualIdx].speakCtx); }
+    function loadMatchQuiz() {
+        matchSolved = false;
+        const q = matchQuizzes[curM];
+        document.getElementById('mEmoji').textContent = q.emoji;
+        document.getElementById('mQuestion').innerHTML = `${q.qBefore}<span class="blank-slot" id="blankSlot">？</span>${q.qAfter}`;
+        document.getElementById('mFeedback').textContent = '';
+        const optsDiv = document.getElementById('mOpts');
+        optsDiv.innerHTML = '';
+        q.opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'star-opt';
+            btn.textContent = `⭐ ${opt}`;
+            btn.onclick = (e) => {
+                burstStars(e);
+                const slot = document.getElementById('blankSlot');
+                slot.textContent = opt;
+                const fb = document.getElementById('mFeedback');
+                if (opt === q.ans) {
+                    matchSolved = true;
+                    slot.style.background = '#CCFBF1';
+                    speakText(`${q.qBefore}${q.ans}${q.qAfter}`);
+                    fb.innerHTML = `🎉 太棒了！填入「${opt}」完全正確！ <button onclick="nextMatch(event)" style="background:#FF9F1C; color:white; border:none; padding:5px 14px; border-radius:999px; cursor:pointer; font-weight:bold; margin-left:8px;">下一題 ➡️ ⭐</button>`;
+                    fb.style.color = '#059669';
+                } else {
+                    slot.style.background = '#FEE2E2';
+                    fb.textContent = '💡 這個詞放進去好像怪怪的，再試試看別張卡片！';
+                    fb.style.color = '#DC2626';
+                }
+            };
+            optsDiv.appendChild(btn);
+        });
+    }
+    function speakMatchQuiz(e) {
+        burstStars(e);
+        const q = matchQuizzes[curM];
+        speakText(matchSolved ? `${q.qBefore}${q.ans}${q.qAfter}` : `${q.qBefore}，什麼，${q.qAfter}`);
+    }
+    function nextMatch(e) { burstStars(e); curM = (curM + 1) % matchQuizzes.length; loadMatchQuiz(); }
+
+    renderButtons(); showVisual(0); loadMatchQuiz();
+</script>
+</body>
+</html>
