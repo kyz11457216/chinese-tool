@@ -25,25 +25,37 @@
         }
         h1 { color: #0D9488; border-bottom: 2.5px dashed #5EEAD4; padding-bottom: 12px; margin-top: 15px; }
 
+        /* 教師 AI 備課區（直覺分區設計） */
         details.teacher-panel {
             background: #F0FDFA; border: 2.5px solid #2EC4B6; border-radius: 20px;
-            padding: 14px 18px; margin: 16px 0 22px 0;
+            padding: 16px 20px; margin: 16px 0 22px 0;
         }
         details.teacher-panel summary { font-weight: bold; color: #0F766E; cursor: pointer; font-size: 1.05rem; }
-        .steps-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px 0; }
-        .step-chip {
-            background: white; border: 1.5px solid #5EEAD4; color: #0F766E;
-            padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
+        .step-card {
+            background: white; border: 2px solid #99F6E4; border-radius: 16px;
+            padding: 14px 16px; margin-top: 12px;
         }
-        .prompt-box, .import-box {
-            width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.88rem;
-            padding: 12px; border-radius: 12px; border: 1.5px solid #5EEAD4; margin: 8px 0;
-            background: white; color: #4A3525;
+        .step-label {
+            display: inline-block; background: #CCFBF1; color: #0F766E;
+            padding: 3px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: bold; margin-bottom: 8px;
         }
-        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+        .step-label.orange { background: #FEF3C7; color: #B45309; }
+        .teacher-input, .import-box {
+            width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.95rem;
+            padding: 11px 13px; border-radius: 12px; border: 2px solid #5EEAD4;
+            background: #F8FFFE; color: #4A3525; outline: none; transition: 0.2s;
+        }
+        .teacher-input:focus, .import-box:focus { border-color: #FF9F1C; background: #FFFDF7; }
+        .import-box { font-family: monospace; font-size: 0.86rem; }
+        .prompt-preview {
+            width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.8rem;
+            padding: 8px 10px; border-radius: 10px; border: 1.5px dashed #99F6E4;
+            background: #F0FDFA; color: #475569; margin-top: 6px;
+        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
         .panel-btn {
-            background: #FF8C42; color: white; border: none; padding: 7px 16px;
-            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 0.9rem;
+            background: #FF8C42; color: white; border: none; padding: 8px 18px;
+            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 0.92rem;
         }
         .panel-btn.mint { background: #0D9488; }
         .panel-btn.ghost { background: white; color: #0F766E; border: 1.5px solid #5EEAD4; }
@@ -131,39 +143,26 @@
 
     <details class="teacher-panel" open>
         <summary>👩‍🏫 教師專屬 AI 備課區（點我展開／收合）</summary>
-        <div class="steps-row">
-            <span class="step-chip">Step 1 複製 Prompt</span>
-            <span class="step-chip">Step 2 貼給 AI 並填入痛點</span>
-            <span class="step-chip">Step 3 貼回 JSON 按套用</span>
+
+        <!-- 步驟 1：直覺輸入課文或易混淆點 -->
+        <div class="step-card">
+            <span class="step-label orange">✍️ 步驟 1：老師請在這裡輸入課文或易混淆語法</span>
+            <textarea class="teacher-input" id="lessonInput" rows="3" placeholder="例如：把字句 vs. 被字句、一顆 vs. 一塊、再 vs. 又、有點 vs. 一點..." oninput="updatePromptPreview()"></textarea>
+            <div class="btn-row">
+                <button class="panel-btn" onclick="copyPrompt()">📋 複製完整 AI 指令（自動帶入上方內容）</button>
+            </div>
+            <textarea class="prompt-preview" id="promptPreview" rows="3" readonly></textarea>
         </div>
-        <textarea class="prompt-box" id="aiPrompt" rows="8" readonly>請擔任對外華語教學設計師，針對我提供的課文或語法，設計 2~3 張 L2 偏誤對比卡片（含錯誤示範 wrong 與正確示範 right）以及 5~6 題聽讀填空診斷題，嚴格只輸出 JSON 物件格式：
-{
-  "concepts": [
-    { "title": "痛點標題", "sub": "一句話重點", "wrong": "❌ 常見錯誤句子", "right": "✅ 正確說法句子", "detail": "💡 一句話秒懂解析" }
-  ],
-  "questions": [
-    {
-      "before": "空格前文字 ",
-      "after": " 空格後文字",
-      "hint": "簡單提示",
-      "speakPrompt": "含什麼/多少提示的朗讀句",
-      "speakFull": "完整正確句子",
-      "ans": "正確答案",
-      "opts": ["正確答案", "偏誤選項1", "偏誤選項2"],
-      "okMsg": "🎉 答對的鼓勵與說明",
-      "errHints": { "偏誤選項1": "💡 錯誤原因診斷", "偏誤選項2": "💡 錯誤原因診斷" }
-    }
-  ]
-}
-【請貼上您的課文或易混淆點】：(在此貼上)</textarea>
-        <div class="btn-row">
-            <button class="panel-btn" onclick="copyPrompt()">📋 一鍵複製 Prompt</button>
-        </div>
-        <textarea class="import-box" id="jsonInput" rows="4" placeholder="在此貼上 AI 輸出的 { ... } JSON 內容..."></textarea>
-        <div class="btn-row">
-            <button class="panel-btn mint" onclick="applyCustomData()">✨ 套用我的偏誤道場</button>
-            <button class="panel-btn ghost" onclick="clearInput()">🧹 清空輸入框</button>
-            <button class="panel-btn ghost" onclick="resetSample()">↺ 恢復示範範例</button>
+
+        <!-- 步驟 2：貼回 JSON 套用區 -->
+        <div class="step-card">
+            <span class="step-label">📥 步驟 2：把 AI 產生的 JSON 貼在這裡</span>
+            <textarea class="import-box" id="jsonInput" rows="4" placeholder="在此貼上 AI 輸出的 { ... } JSON 內容..."></textarea>
+            <div class="btn-row">
+                <button class="panel-btn mint" onclick="applyCustomData()">✨ 套用我的偏誤道場</button>
+                <button class="panel-btn ghost" onclick="clearInputs()">🧹 清空輸入框</button>
+                <button class="panel-btn ghost" onclick="resetSample()">↺ 恢復示範範例</button>
+            </div>
         </div>
     </details>
 
@@ -218,4 +217,271 @@
         {
             title: "❓ 痛點 3：變化「了」的位置",
             sub: "「以前」還是「現在」要加了？",
-            wrong: "❌ 我以前不喜歡運動了，
+            wrong: "❌ 我以前不喜歡運動了，現在喜歡。",
+            right: "✅ 我以前不喜歡運動，現在喜歡了。",
+            detail: "💡 <strong>秒懂記憶：</strong>表示狀態改變的「<strong>了</strong>」，要放在<strong>改變後的新狀態（現在）</strong>後面。"
+        }
+    ];
+
+    const defaultQuestions = [
+        {
+            before: "桌上有 ", after: " 本中文書。",
+            hint: "💡 提示：後面有量詞「本」，想想看要用哪一個數字？",
+            speakPrompt: "桌上有，多少，本中文書。", speakFull: "桌上有兩本中文書。",
+            ans: "兩", opts: ["兩", "二", "雙"],
+            okMsg: "🎉 答對了！量詞「本」前面要用「兩」喔！",
+            errHints: { "二": "💡 「二」通常用於數數，後面直接接量詞時要用「兩」。", "雙": "💡 「雙」是用於成雙成對的東西（如一雙鞋）。" }
+        },
+        {
+            before: "這碗牛肉麵聞起來 ", after: " ，很好吃！",
+            hint: "💡 提示：形容詞重疊「AA的」前面不能加「很」喔！",
+            speakPrompt: "這碗牛肉麵聞起來，怎麼樣，很好吃！", speakFull: "這碗牛肉麵聞起來香香的，很好吃！",
+            ans: "香香的", opts: ["香香的", "很香香的", "非常香香"],
+            okMsg: "🎉 完全正確！「香香的」前面不需要再加程度副詞囉！",
+            errHints: { "很香香的": "💡 「AA的」本身已有程度感，前面不能加「很」。", "非常香香": "💡 「非常」不能搭配重疊形容詞使用喔！" }
+        },
+        {
+            before: "我以前不喝咖啡，現在 ", after: " 。",
+            hint: "💡 提示：變化「了」要放在「現在」的新狀態後面！",
+            speakPrompt: "我以前不喝咖啡，現在，怎麼樣。", speakFull: "我以前不喝咖啡，現在很喜歡了。",
+            ans: "很喜歡了", opts: ["很喜歡了", "不喜歡了", "了很喜歡"],
+            okMsg: "🎉 太棒了！句尾的「了」精準表達出喜好改變了！",
+            errHints: { "不喜歡了": "💡 題意是「以前不喝，現在改變」，應該選肯定的「很喜歡了」。", "了很喜歡": "💡 變化「了」通常放在句尾，不能放在前面喔！" }
+        },
+        {
+            before: "請給我一 ", after: " 切好的西瓜。",
+            hint: "💡 提示：切開後立體塊狀的食物要用什麼量詞？",
+            speakPrompt: "請給我一，什麼，切好的西瓜。", speakFull: "請給我一塊切好的西瓜。",
+            ans: "塊", opts: ["塊", "本", "條"],
+            okMsg: "🎉 答對了！切好的西瓜或蛋糕都用「塊」喔！",
+            errHints: { "本": "💡 「本」是用於書本、雜誌的量詞。", "條": "💡 「條」是用於長條狀的東西（如魚、毛巾、路）。" }
+        },
+        {
+            before: "教室裡有 ", after: " 位新同學。",
+            hint: "💡 提示：量詞「位」前面表示數量 2 時，要用哪一個？",
+            speakPrompt: "教室裡有，多少，位新同學。", speakFull: "教室裡有兩位新同學。",
+            ans: "兩", opts: ["兩", "二", "雙"],
+            okMsg: "🎉 答對了！「兩位同學」最自然正確！",
+            errHints: { "二": "💡 計算人數且後面有量詞「位」時，要用「兩」喔！", "雙": "💡 「雙」不能用來計算人，通常用於鞋子、筷子等。" }
+        }
+    ];
+
+    let concepts = JSON.parse(JSON.stringify(defaultConcepts));
+    let dojoQuestions = JSON.parse(JSON.stringify(defaultQuestions));
+    let shuffledPool = [];
+    let currentQuestionObj = null;
+    let askedCount = 0;
+    let starsCount = 0;
+    let solvedCurrent = false;
+
+    function buildPromptText() {
+        const userLesson = document.getElementById('lessonInput').value.trim() || "(請填入您的課文或易混淆點)";
+        return `請擔任對外華語教學設計師，針對我提供的課文或語法，設計 2~3 張 L2 偏誤對比卡片（含錯誤示範 wrong 與正確示範 right）以及 5~6 題聽讀填空診斷題，嚴格只輸出 JSON 物件格式（不要有多餘文字）：
+{
+  "concepts": [
+    { "title": "痛點標題", "sub": "一句話重點", "wrong": "❌ 常見錯誤句子", "right": "✅ 正確說法句子", "detail": "💡 一句話秒懂解析" }
+  ],
+  "questions": [
+    {
+      "before": "空格前文字 ",
+      "after": " 空格後文字",
+      "hint": "簡單提示",
+      "speakPrompt": "含什麼/多少提示的朗讀句",
+      "speakFull": "完整正確句子",
+      "ans": "正確答案",
+      "opts": ["正確答案", "偏誤選項1", "偏誤選項2"],
+      "okMsg": "🎉 答對的鼓勵與說明",
+      "errHints": { "偏誤選項1": "💡 錯誤原因診斷", "偏誤選項2": "💡 錯誤原因診斷" }
+    }
+  ]
+}
+【我的課文或易混淆點】：${userLesson}`;
+    }
+
+    function updatePromptPreview() {
+        document.getElementById('promptPreview').value = buildPromptText();
+    }
+
+    function copyPrompt() {
+        const lesson = document.getElementById('lessonInput').value.trim();
+        if (!lesson) {
+            alert("💡 小提醒：可以先在上方「步驟 1」輸入您的課文或易混淆點，複製出來的指令會自動帶入喔！");
+        }
+        navigator.clipboard.writeText(buildPromptText());
+        alert("✅ 已複製完整 AI 指令！現在直接貼給 ChatGPT 或 Gemini 即可。");
+    }
+
+    function clearInputs() {
+        document.getElementById('lessonInput').value = '';
+        document.getElementById('jsonInput').value = '';
+        updatePromptPreview();
+    }
+
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function initDojoSession() {
+        shuffledPool = shuffleArray(dojoQuestions.map((_, i) => i));
+        askedCount = 0;
+        starsCount = 0;
+        document.getElementById('quizActiveArea').style.display = 'block';
+        document.getElementById('finishBox').style.display = 'none';
+        drawNextQuestion();
+    }
+
+    function drawNextQuestion() {
+        if (shuffledPool.length === 0) {
+            document.getElementById('quizActiveArea').style.display = 'none';
+            document.getElementById('finishBox').style.display = 'block';
+            document.getElementById('finishScore').textContent = `⭐ 你總共答對了 ${starsCount} / ${dojoQuestions.length} 題！`;
+            return;
+        }
+        const qIndex = shuffledPool.pop();
+        currentQuestionObj = dojoQuestions[qIndex];
+        askedCount++;
+        solvedCurrent = false;
+        renderDojo();
+    }
+
+    function resetSample() {
+        concepts = JSON.parse(JSON.stringify(defaultConcepts));
+        dojoQuestions = JSON.parse(JSON.stringify(defaultQuestions));
+        renderConcepts();
+        initDojoSession();
+    }
+
+    function applyCustomData() {
+        try {
+            const parsed = JSON.parse(document.getElementById('jsonInput').value.trim());
+            if (!parsed.concepts || !parsed.questions || !parsed.questions.length) throw new Error();
+            concepts = parsed.concepts;
+            dojoQuestions = parsed.questions;
+            renderConcepts();
+            initDojoSession();
+            alert("🎉 已成功套用您的偏誤填空道場！");
+        } catch {
+            alert("❌ JSON 格式不太對喔！請確認有完整複製從 { 到 } 的內容。");
+        }
+    }
+
+    function speakText(txt) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'zh-TW'; u.rate = 0.9;
+        speechSynthesis.speak(u);
+    }
+
+    function speakCurrentDojo(e) {
+        burstStars(e);
+        if (!currentQuestionObj) return;
+        speakText(solvedCurrent ? currentQuestionObj.speakFull : currentQuestionObj.speakPrompt);
+    }
+
+    function toggleHint(e) {
+        burstStars(e);
+        const strip = document.getElementById('hintStrip');
+        strip.style.display = strip.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function burstStars(e) {
+        if (!e) return;
+        const stars = ['⭐', '✨', '🌟'];
+        for (let i = 0; i < 6; i++) {
+            const s = document.createElement('span');
+            s.className = 'click-star';
+            s.textContent = stars[i % stars.length];
+            s.style.left = e.clientX + 'px';
+            s.style.top = e.clientY + 'px';
+            const a = Math.random() * Math.PI * 2;
+            const d = 25 + Math.random() * 40;
+            s.style.setProperty('--tx', Math.cos(a) * d + 'px');
+            s.style.setProperty('--ty', Math.sin(a) * d + 'px');
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 700);
+        }
+    }
+
+    function showConcept(idx) {
+        const c = concepts[idx];
+        document.getElementById('cmpWrong').textContent = c.wrong || '❌ 請參考下方說明';
+        document.getElementById('cmpRight').textContent = c.right || '✅ 請參考下方說明';
+        document.getElementById('cDetail').innerHTML = c.detail;
+    }
+
+    function renderConcepts() {
+        const grid = document.getElementById('conceptGrid');
+        grid.innerHTML = '';
+        concepts.forEach((c, idx) => {
+            const div = document.createElement('div');
+            div.className = 'c-card' + (idx === 0 ? ' active' : '');
+            div.innerHTML = `<h3>${c.title}</h3><p style="margin:0; font-size:0.9rem; color:#57534e;">${c.sub}</p>`;
+            div.onclick = (e) => {
+                burstStars(e);
+                document.querySelectorAll('.c-card').forEach(el => el.classList.remove('active'));
+                div.classList.add('active');
+                showConcept(idx);
+            };
+            grid.appendChild(div);
+        });
+        showConcept(0);
+    }
+
+    function renderDojo() {
+        const q = currentQuestionObj;
+        document.getElementById('qStep').textContent = `🌟 第 ${askedCount} / ${dojoQuestions.length} 題（不重複）`;
+        document.getElementById('qScore').textContent = `⭐ 收集星星：${starsCount} 顆`;
+        document.getElementById('hintStrip').textContent = q.hint || '💡 提示：可以參考上方的「錯 vs. 對」對比卡片喔！';
+        document.getElementById('hintStrip').style.display = 'none';
+        document.getElementById('sCard').innerHTML = `${q.before}<span class="blank" id="blankWord">？</span>${q.after}`;
+        const diag = document.getElementById('diagBox');
+        diag.style.display = 'none';
+
+        const area = document.getElementById('choicesArea');
+        area.innerHTML = '';
+        q.opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.textContent = opt;
+            btn.onclick = (e) => {
+                burstStars(e);
+                const blank = document.getElementById('blankWord');
+                blank.textContent = opt;
+                diag.style.display = 'block';
+                document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('btn-correct', 'btn-wrong'));
+                if (opt === q.ans) {
+                    btn.classList.add('btn-correct');
+                    blank.className = 'blank is-correct';
+                    if (!solvedCurrent) {
+                        starsCount++; solvedCurrent = true;
+                        document.getElementById('qScore').textContent = `⭐ 收集星星：${starsCount} 顆`;
+                    }
+                    speakText(q.speakFull);
+                    const nextLabel = shuffledPool.length > 0 ? '下一題 ➡️ ⭐' : '查看總成績 🏆';
+                    diag.style.background = '#DCFCE7'; diag.style.color = '#166534';
+                    diag.innerHTML = `${q.okMsg} <button onclick="nextDojo(event)" style="background:#0D9488; color:white; border:none; padding:5px 14px; border-radius:999px; cursor:pointer; font-weight:bold; margin-left:8px;">${nextLabel}</button>`;
+                } else {
+                    btn.classList.add('btn-wrong');
+                    blank.className = 'blank is-wrong';
+                    diag.style.background = '#FEE2E2'; diag.style.color = '#991B1B';
+                    diag.textContent = (q.errHints && q.errHints[opt]) || "💡 再想一想喔！";
+                }
+            };
+            area.appendChild(btn);
+        });
+    }
+
+    function nextDojo(e) { burstStars(e); drawNextQuestion(); }
+    function restartDojo(e) { burstStars(e); initDojoSession(); }
+
+    updatePromptPreview();
+    renderConcepts();
+    initDojoSession();
+</script>
+</body>
+</html>
