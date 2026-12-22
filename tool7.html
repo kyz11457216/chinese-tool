@@ -25,25 +25,37 @@
         }
         h1 { color: #0D9488; border-bottom: 2.5px dashed #5EEAD4; padding-bottom: 12px; margin-top: 15px; }
 
+        /* 教師 AI 備課區（直覺分區設計） */
         details.teacher-panel {
             background: #F0FDFA; border: 2.5px solid #2EC4B6; border-radius: 20px;
-            padding: 14px 18px; margin: 16px 0 22px 0;
+            padding: 16px 20px; margin: 16px 0 22px 0;
         }
         details.teacher-panel summary { font-weight: bold; color: #0F766E; cursor: pointer; font-size: 1.05rem; }
-        .steps-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px 0; }
-        .step-chip {
-            background: white; border: 1.5px solid #5EEAD4; color: #0F766E;
-            padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
+        .step-card {
+            background: white; border: 2px solid #99F6E4; border-radius: 16px;
+            padding: 14px 16px; margin-top: 12px;
         }
-        .prompt-box, .import-box {
-            width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.88rem;
-            padding: 12px; border-radius: 12px; border: 1.5px solid #5EEAD4; margin: 8px 0;
-            background: white; color: #4A3525;
+        .step-label {
+            display: inline-block; background: #CCFBF1; color: #0F766E;
+            padding: 3px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: bold; margin-bottom: 8px;
         }
-        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+        .step-label.orange { background: #FEF3C7; color: #B45309; }
+        .teacher-input, .import-box {
+            width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.95rem;
+            padding: 11px 13px; border-radius: 12px; border: 2px solid #5EEAD4;
+            background: #F8FFFE; color: #4A3525; outline: none; transition: 0.2s;
+        }
+        .teacher-input:focus, .import-box:focus { border-color: #FF9F1C; background: #FFFDF7; }
+        .import-box { font-family: monospace; font-size: 0.86rem; }
+        .prompt-preview {
+            width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.8rem;
+            padding: 8px 10px; border-radius: 10px; border: 1.5px dashed #99F6E4;
+            background: #F0FDFA; color: #475569; margin-top: 6px;
+        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
         .panel-btn {
-            background: #FF8C42; color: white; border: none; padding: 7px 16px;
-            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 0.9rem;
+            background: #FF8C42; color: white; border: none; padding: 8px 18px;
+            border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 0.92rem;
         }
         .panel-btn.mint { background: #0D9488; }
         .panel-btn.ghost { background: white; color: #0F766E; border: 1.5px solid #5EEAD4; }
@@ -105,6 +117,11 @@
             color: white; border: none; padding: 10px 22px; border-radius: 999px;
             font-size: 0.98rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #D97706;
         }
+        .finish-box {
+            text-align: center; background: white; border: 2.5px dashed #2EC4B6;
+            border-radius: 20px; padding: 30px 20px; display: none;
+        }
+        .finish-box h2 { color: #0D9488; margin: 0 0 10px 0; }
         .click-star { position: fixed; pointer-events: none; font-size: 1.2rem; animation: popStar 0.7s ease-out forwards; z-index: 9999; }
         @keyframes popStar { 0% { opacity: 1; transform: translate(0, 0) scale(0.6); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3); } }
     </style>
@@ -113,174 +130,52 @@
 <div class="container">
     <div class="nav"><a href="index.html">⭐ ← 返回暖心工具箱首頁</a></div>
     <h1>🎭 自創工具 B：華語真實交際「語用回應模擬器」✨</h1>
-    <p>訓練學生分辨「<strong>道地自然 / 語法對但生硬 / 語法或語用偏誤</strong>」三種回應，培養母語者般的交際語感！</p>
+    <p>訓練學生分辨「<strong>道地自然 / 語法對但生硬 / 語法或語用偏誤</strong>」三種回應，每關<strong>隨機出現一次、不重複</strong>！</p>
 
     <details class="teacher-panel" open>
         <summary>👩‍🏫 教師專屬 AI 備課區（點我展開／收合）</summary>
-        <div class="steps-row">
-            <span class="step-chip">Step 1 複製 Prompt</span>
-            <span class="step-chip">Step 2 貼給 AI 並填入情境</span>
-            <span class="step-chip">Step 3 貼回 JSON 按套用</span>
+
+        <!-- 步驟 1：直覺輸入課文區 -->
+        <div class="step-card">
+            <span class="step-label orange">✍️ 步驟 1：老師請在這裡輸入課文或情境</span>
+            <textarea class="teacher-input" id="lessonInput" rows="3" placeholder="例如：買水果殺價、去餐廳點菜、跟朋友約週末看電影..." oninput="updatePromptPreview()"></textarea>
+            <div class="btn-row">
+                <button class="panel-btn" onclick="copyPrompt()">📋 複製完整 AI 指令（自動帶入上方內容）</button>
+            </div>
+            <textarea class="prompt-preview" id="promptPreview" rows="3" readonly></textarea>
         </div>
-        <textarea class="prompt-box" id="aiPrompt" rows="8" readonly>請擔任對外華語教學設計師，根據我提供的課文主題，設計 2~4 個真實交際語用回應關卡，每個關卡提供 3 個選項（level 依序涵蓋 "best"、"ok"、"bad"），嚴格只輸出 JSON 陣列格式：
-[
-  {
-    "title": "💬 情境關卡 1：情境標題",
-    "desc": "📍 場景描述",
-    "partnerSay": "對方說的話",
-    "options": [
-      { "text": "最佳回應", "speak": "最佳回應", "level": "best", "stars": 2, "badge": "🌟 最道地自然（+2 ⭐）", "feedback": "<strong>💡 語用解析：</strong>說明為什麼自然得體" },
-      { "text": "生硬回應", "speak": "生硬回應", "level": "ok", "stars": 1, "badge": "👌 語法對但生硬（+1 ⭐）", "feedback": "<strong>💡 語用解析：</strong>說明可以怎麼更親切" },
-      { "text": "偏誤回應", "speak": "偏誤回應", "level": "bad", "stars": 0, "badge": "❌ 語用/語法偏誤（+0 ⭐）", "feedback": "<strong>💡 偏誤診斷：</strong>說明錯誤原因" }
-    ]
-  }
-]
-【請貼上您的課文或交際情境】：(在此貼上)</textarea>
-        <div class="btn-row">
-            <button class="panel-btn" onclick="copyPrompt()">📋 一鍵複製 Prompt</button>
-        </div>
-        <textarea class="import-box" id="jsonInput" rows="4" placeholder="在此貼上 AI 輸出的 [ { ... } ] JSON 內容..."></textarea>
-        <div class="btn-row">
-            <button class="panel-btn mint" onclick="applyCustomData()">✨ 套用我的對話情境</button>
-            <button class="panel-btn ghost" onclick="clearInput()">🧹 清空輸入框</button>
-            <button class="panel-btn ghost" onclick="resetSample()">↺ 恢復示範範例</button>
+
+        <!-- 步驟 2：貼回 JSON 套用區 -->
+        <div class="step-card">
+            <span class="step-label">📥 步驟 2：把 AI 產生的 JSON 貼在這裡</span>
+            <textarea class="import-box" id="jsonInput" rows="4" placeholder="在此貼上 AI 輸出的 [ { ... } ] JSON 內容..."></textarea>
+            <div class="btn-row">
+                <button class="panel-btn mint" onclick="applyCustomData()">✨ 套用我的對話情境</button>
+                <button class="panel-btn ghost" onclick="clearInputs()">🧹 清空輸入框</button>
+                <button class="panel-btn ghost" onclick="resetSample()">↺ 恢復示範關卡</button>
+            </div>
         </div>
     </details>
 
     <div class="status-bar">
-        <span class="stage-pill" id="stagePill"></span>
+        <span class="stage-pill" id="stagePill">💬 情境關卡準備中...</span>
         <span class="score-pill" id="scorePill">⭐ 語用默契星：0 顆</span>
     </div>
 
     <div class="chat-window">
-        <div class="scene-desc" id="sceneDesc"></div>
-        <div class="msg-row">
-            <div class="avatar">👩‍🦱</div>
-            <div class="bubble">
-                <div class="speaker-name">
-                    <span>對話夥伴</span>
-                    <button class="mini-audio" onclick="speakPartner(event)">🔊 聽對方說</button>
+        <div id="quizActiveArea">
+            <div class="scene-desc" id="sceneDesc"></div>
+            <div class="msg-row">
+                <div class="avatar">👩‍🦱</div>
+                <div class="bubble">
+                    <div class="speaker-name">
+                        <span>對話夥伴</span>
+                        <button class="mini-audio" onclick="speakPartner(event)">🔊 聽對方說</button>
+                    </div>
+                    <div class="msg-text" id="partnerText"></div>
                 </div>
-                <div class="msg-text" id="partnerText"></div>
             </div>
-        </div>
-        <div class="msg-row me" id="myReplyRow" style="display:none;">
-            <div class="avatar">👩</div>
-            <div class="bubble">
-                <div class="speaker-name" style="color:#CCFBF1;"><span>我的回應</span></div>
-                <div class="msg-text" id="myReplyText"></div>
-            </div>
-        </div>
-        <div class="choices-title">👇 請點選妳要怎麼回答（點擊 🔊 可先聽語氣）：</div>
-        <div class="reply-list" id="replyList"></div>
-        <div class="pragmatic-box" id="pragmaticBox"></div>
-    </div>
-</div>
-
-<script>
-    const defaultScenarios = [
-        {
-            title: "💬 範例關卡 1 / 1：朋友熱情誇獎妳",
-            desc: "📍 場景：臺灣朋友稱讚妳的華語說得很好。",
-            partnerSay: "妳的華語說得真好！",
-            options: [
-                { text: "哪裡哪裡，謝謝你！我還在學。", speak: "哪裡哪裡，謝謝你！我還在學。", level: "best", stars: 2, badge: "🌟 最道地自然（+2 ⭐）", feedback: "<strong>💡 語用解析：</strong>華語文化中回應稱讚常搭配謙虛與感謝，非常得體。" },
-                { text: "謝謝你，我知道。", speak: "謝謝你，我知道。", level: "ok", stars: 1, badge: "👌 語法對但太直接（+1 ⭐）", feedback: "<strong>💡 語用解析：</strong>在臺灣說「我知道」會顯得比較不謙虛，可以改成「謝謝你，我還差得遠呢！」" },
-                { text: "沒有，我說得很不好，你騙我。", speak: "沒有，我說得很不好，你騙我。", level: "bad", stars: 0, badge: "❌ 語氣過重（+0 ⭐）", feedback: "<strong>💡 語用解析：</strong>說「你騙我」會讓稱讚妳的朋友覺得很尷尬喔！" }
-            ]
-        }
-    ];
-    let scenarios = JSON.parse(JSON.stringify(defaultScenarios));
-    let curIdx = 0, totalStars = 0, answeredThisRound = false;
-
-    function copyPrompt() {
-        navigator.clipboard.writeText(document.getElementById('aiPrompt').value);
-        alert("✅ 已複製 Prompt！請貼給 AI 並填入您的課文情境。");
-    }
-    function clearInput() { document.getElementById('jsonInput').value = ''; }
-    function resetSample() {
-        scenarios = JSON.parse(JSON.stringify(defaultScenarios));
-        curIdx = 0; totalStars = 0; renderScenario();
-    }
-    function applyCustomData() {
-        try {
-            const parsed = JSON.parse(document.getElementById('jsonInput').value.trim());
-            if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
-            scenarios = parsed;
-            curIdx = 0; totalStars = 0;
-            renderScenario();
-            alert("🎉 已成功套用您的語用回應模擬器！");
-        } catch {
-            alert("❌ JSON 格式不太對喔！請確認有完整複製從 [ 到 ] 的內容。");
-        }
-    }
-    function speakText(txt) {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = 'zh-TW'; u.rate = 0.9;
-        speechSynthesis.speak(u);
-    }
-    function speakPartner(e) { burstStars(e); speakText(scenarios[curIdx].partnerSay); }
-    function burstStars(e) {
-        if (!e) return;
-        const stars = ['⭐', '✨', '🌟'];
-        for (let i = 0; i < 6; i++) {
-            const s = document.createElement('span');
-            s.className = 'click-star';
-            s.textContent = stars[i % stars.length];
-            s.style.left = e.clientX + 'px';
-            s.style.top = e.clientY + 'px';
-            const a = Math.random() * Math.PI * 2;
-            const d = 25 + Math.random() * 40;
-            s.style.setProperty('--tx', Math.cos(a) * d + 'px');
-            s.style.setProperty('--ty', Math.sin(a) * d + 'px');
-            document.body.appendChild(s);
-            setTimeout(() => s.remove(), 700);
-        }
-    }
-    function renderScenario() {
-        answeredThisRound = false;
-        const sc = scenarios[curIdx];
-        document.getElementById('stagePill').textContent = sc.title;
-        document.getElementById('scorePill').textContent = `⭐ 語用默契星：${totalStars} 顆`;
-        document.getElementById('sceneDesc').textContent = sc.desc;
-        document.getElementById('partnerText').textContent = sc.partnerSay;
-        document.getElementById('myReplyRow').style.display = 'none';
-        document.getElementById('pragmaticBox').style.display = 'none';
-
-        const list = document.getElementById('replyList');
-        list.innerHTML = '';
-        sc.options.forEach(opt => {
-            const btn = document.createElement('button');
-            btn.className = 'reply-btn';
-            btn.innerHTML = `<span>💬 ${opt.text}</span><span class="mini-audio" onclick="event.stopPropagation(); speakText('${opt.speak}')">🔊 聽</span>`;
-            btn.onclick = (e) => {
-                burstStars(e); speakText(opt.speak);
-                document.getElementById('myReplyRow').style.display = 'flex';
-                document.getElementById('myReplyText').textContent = opt.text;
-                document.querySelectorAll('.reply-btn').forEach(b => b.classList.remove('chosen-best', 'chosen-ok', 'chosen-bad'));
-                btn.classList.add(opt.level === 'best' ? 'chosen-best' : (opt.level === 'ok' ? 'chosen-ok' : 'chosen-bad'));
-                if (!answeredThisRound && opt.stars > 0) {
-                    totalStars += opt.stars; answeredThisRound = true;
-                    document.getElementById('scorePill').textContent = `⭐ 語用默契星：${totalStars} 顆`;
-                }
-                const pBox = document.getElementById('pragmaticBox');
-                pBox.style.display = 'block';
-                pBox.style.borderLeftColor = opt.level === 'best' ? '#22C55E' : (opt.level === 'ok' ? '#F59E0B' : '#EF4444');
-                const nextLabel = curIdx < scenarios.length - 1 ? "前往下一關 ➡️ ⭐" : "重新體驗全部關卡 🔄 ⭐";
-                pBox.innerHTML = `<div style="font-size:1.08rem; font-weight:bold; margin-bottom:6px;">${opt.badge}</div><div>${opt.feedback}</div><button class="next-btn" onclick="nextScenario(event)">${nextLabel}</button>`;
-            };
-            list.appendChild(btn);
-        });
-    }
-    function nextScenario(e) {
-        burstStars(e);
-        if (curIdx === scenarios.length - 1) totalStars = 0;
-        curIdx = (curIdx + 1) % scenarios.length;
-        renderScenario();
-    }
-
-    renderScenario();
-</script>
-</body>
-</html>
+            <div class="msg-row me" id="myReplyRow" style="display:none;">
+                <div class="avatar">👩</div>
+                <div class="bubble">
+                    <div class="speaker-name" style="
