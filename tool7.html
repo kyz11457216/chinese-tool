@@ -142,7 +142,7 @@
             <div class="btn-row">
                 <button class="panel-btn" onclick="copyPrompt()">📋 複製完整 AI 指令（自動帶入上方內容）</button>
             </div>
-            <textarea class="prompt-preview" id="promptPreview" rows="3" readonly></textarea>
+            <textarea class="prompt-preview" id="promptPreview" rows="4" readonly></textarea>
         </div>
 
         <!-- 步驟 2：貼回 JSON 套用區 -->
@@ -178,4 +178,263 @@
             <div class="msg-row me" id="myReplyRow" style="display:none;">
                 <div class="avatar">👩</div>
                 <div class="bubble">
-                    <div class="speaker-name" style="
+                    <div class="speaker-name" style="color:#CCFBF1;"><span>我的回應</span></div>
+                    <div class="msg-text" id="myReplyText"></div>
+                </div>
+            </div>
+            <div class="choices-title">👇 請點選妳要怎麼回答（點擊 🔊 可先聽語氣）：</div>
+            <div class="reply-list" id="replyList"></div>
+            <div class="pragmatic-box" id="pragmaticBox"></div>
+        </div>
+
+        <div class="finish-box" id="finishBox">
+            <h2>🎉 恭喜！全部語用關卡挑戰完成！⭐</h2>
+            <p id="finishScore" style="font-size:1.2rem; font-weight:bold; color:#D97706;"></p>
+            <p style="color:#6B5344; margin:6px 0;">每一關都只出現一次喔！想再練習的話，可以點擊下方按鈕重新洗牌挑戰。</p>
+            <button class="next-btn" onclick="restartSession(event)">🔄 重新洗牌挑戰全部關卡 ⭐</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const defaultScenarios = [
+        {
+            title: "朋友熱情誇獎妳",
+            desc: "📍 場景：臺灣朋友稱讚妳的華語說得很好。",
+            partnerSay: "妳的華語說得真好！",
+            options: [
+                { text: "哪裡哪裡，謝謝你！我還在學。", speak: "哪裡哪裡，謝謝你！我還在學。", level: "best", stars: 2, badge: "🌟 最道地自然（+2 ⭐）", feedback: "<strong>💡 語用解析：</strong>華語文化中回應稱讚常搭配謙虛與感謝，非常得體。" },
+                { text: "謝謝你，我知道。", speak: "謝謝你，我知道。", level: "ok", stars: 1, badge: "👌 語法對但太直接（+1 ⭐）", feedback: "<strong>💡 語用解析：</strong>在臺灣說「我知道」會顯得比較不謙虛，可以改成「謝謝你，我還差得遠呢！」" },
+                { text: "沒有，我說得很不好，你騙我。", speak: "沒有，我說得很不好，你騙我。", level: "bad", stars: 0, badge: "❌ 語氣過重（+0 ⭐）", feedback: "<strong>💡 語用解析：</strong>說「你騙我」會讓稱讚妳的朋友覺得很尷尬喔！" }
+            ]
+        },
+        {
+            title: "朋友熱情請吃點心",
+            desc: "📍 場景：朋友切了一盤水果，熱情地遞給妳。",
+            partnerSay: "這個很新鮮，給妳一塊，吃吃看！",
+            options: [
+                { text: "好，謝謝！看起來好好吃！", speak: "好，謝謝！看起來好好吃！", level: "best", stars: 2, badge: "🌟 最道地自然（+2 ⭐）", feedback: "<strong>💡 語用解析：</strong>先禮貌接受並道謝，再具體讚美食物，能讓對方非常開心！" },
+                { text: "我吃吃看。這個水果很好吃。", speak: "我吃吃看。這個水果很好吃。", level: "ok", stars: 1, badge: "👌 語法正確但略顯生硬（+1 ⭐）", feedback: "<strong>💡 語用解析：</strong>這句話語法沒錯，但少了「<strong>謝謝</strong>」的禮貌回應，語氣會比較冷淡。" },
+                { text: "不用了，我不喜歡你的水果。", speak: "不用了，我不喜歡你的水果。", level: "bad", stars: 0, badge: "❌ 拒絕太直白不禮貌（+0 ⭐）", feedback: "<strong>💡 語用解析：</strong>直接說「不喜歡你的東西」會傷到朋友的好意喔！如果不想吃可以說「謝謝，我剛吃飽了」。" }
+            ]
+        },
+        {
+            title: "禮貌回應朋友的邀約",
+            desc: "📍 場景：朋友想邀請妳下次一起去他的家鄉玩。",
+            partnerSay: "我們那裡有很多好吃的，妳想不想去玩？",
+            options: [
+                { text: "好啊！要是有機會，我一定去看看！", speak: "好啊！要是有機會，我一定去看看！", level: "best", stars: 2, badge: "🌟 委婉又充滿期待（+2 ⭐）", feedback: "<strong>💡 語用解析：</strong>用「<strong>要是有機會</strong>」表達高度興趣，又不會給彼此過大壓力，非常得體！" },
+                { text: "我沒有時間，所以我不能去。", speak: "我沒有時間，所以我不能去。", level: "ok", stars: 1, badge: "👌 語氣太直接、容易聊死（+1 ⭐）", feedback: "<strong>💡 語用解析：</strong>可以改說「最近有點忙，<strong>要是有機會</strong>我一定去！」，會更溫暖友善。" },
+                { text: "你現在買機票請我去玩。", speak: "你現在買機票請我去玩。", level: "bad", stars: 0, badge: "❌ 語氣太強勢不禮貌（+0 ⭐）", feedback: "<strong>💡 語用解析：</strong>直接要求朋友請客買機票在華語文化中顯得非常不客氣喔！" }
+            ]
+        },
+        {
+            title: "表達飲食習慣的改變",
+            desc: "📍 場景：朋友問妳平常愛不愛喝茶（以前不喝，現在喜歡了）。",
+            partnerSay: "臺灣的茶很好喝，妳平常喜歡喝嗎？",
+            options: [
+                { text: "我以前不喝茶，現在很喜歡了！", speak: "我以前不喝茶，現在很喜歡了！", level: "best", stars: 2, badge: "🌟 精準運用變化「了」（+2 ⭐）", feedback: "<strong>💡 語用解析：</strong>「以前…，現在…了」清楚對比出態度轉變，句尾的「了」語氣非常自然。" },
+                { text: "我以前不喝茶，現在很喜歡。", speak: "我以前不喝茶，現在很喜歡。", level: "ok", stars: 1, badge: "👌 少了語氣詞「了」（+1 ⭐）", feedback: "<strong>💡 語用解析：</strong>意思清楚，但句尾加上「<strong>了</strong>」更能傳達「情況改變」的生動感！" },
+                { text: "我以前不喝茶了，現在不喜歡。", speak: "我以前不喝茶了，現在不喜歡。", level: "bad", stars: 0, badge: "❌ 語意邏輯相反（+0 ⭐）", feedback: "<strong>💡 偏誤診斷：</strong>變化「了」要放在改變後的新狀態（現在）後面喔！" }
+            ]
+        },
+        {
+            title: "回應朋友的熱情請客",
+            desc: "📍 場景：朋友開心地說下次吃飯要由他請客。",
+            partnerSay: "下次妳來我家玩，我一定請妳吃飯！",
+            options: [
+                { text: "真的嗎？太謝謝你了，那我一定去！", speak: "真的嗎？太謝謝你了，那我一定去！", level: "best", stars: 2, badge: "🌟 熱情又得體（+2 ⭐）", feedback: "<strong>💡 語用解析：</strong>欣然接受並表達感謝，能快速拉近朋友之間的距離！" },
+                { text: "好，你請我吃很多東西。", speak: "好，你請我吃很多東西。", level: "ok", stars: 1, badge: "👌 少了感謝語氣（+1 ⭐）", feedback: "<strong>💡 語用解析：</strong>接受別人的好意時，別忘了加上「<strong>謝謝你</strong>」會更有禮貌！" },
+                { text: "不用了，我有錢，我自己買。", speak: "不用了，我有錢，我自己買。", level: "bad", stars: 0, badge: "❌ 容易讓對方覺得見外（+0 ⭐）", feedback: "<strong>💡 文化與語用解析：</strong>直接說「我有錢」會讓熱情邀約的朋友覺得被拒絕、很尷尬喔！" }
+            ]
+        }
+    ];
+
+    let scenarios = JSON.parse(JSON.stringify(defaultScenarios));
+    let shuffledPool = [];
+    let currentSc = null;
+    let askedCount = 0;
+    let totalStars = 0;
+    let answeredThisRound = false;
+
+    function buildPromptText() {
+        const userLesson = document.getElementById('lessonInput').value.trim() || "(請填入您的課文或情境)";
+        return `請擔任對外華語教學設計師，根據我提供的課文主題，設計 5 個真實交際語用回應關卡，每個關卡提供 3 個選項（level 依序涵蓋 "best"、"ok"、"bad"），嚴格只輸出 JSON 陣列格式（不要有多餘文字）：
+[
+  {
+    "title": "情境標題",
+    "desc": "📍 場景描述",
+    "partnerSay": "對方說的話",
+    "options": [
+      { "text": "最佳回應", "speak": "最佳回應", "level": "best", "stars": 2, "badge": "🌟 最道地自然（+2 ⭐）", "feedback": "<strong>💡 語用解析：</strong>說明為什麼自然得體" },
+      { "text": "生硬回應", "speak": "生硬回應", "level": "ok", "stars": 1, "badge": "👌 語法對但生硬（+1 ⭐）", "feedback": "<strong>💡 語用解析：</strong>說明可以怎麼更親切" },
+      { "text": "偏誤回應", "speak": "偏誤回應", "level": "bad", "stars": 0, "badge": "❌ 語用/語法偏誤（+0 ⭐）", "feedback": "<strong>💡 偏誤診斷：</strong>說明錯誤原因" }
+    ]
+  }
+]
+【我的課文或交際情境】：${userLesson}`;
+    }
+
+    function updatePromptPreview() {
+        document.getElementById('promptPreview').value = buildPromptText();
+    }
+
+    function copyPrompt() {
+        const lesson = document.getElementById('lessonInput').value.trim();
+        if (!lesson) {
+            alert("💡 小提醒：可以先在上方「步驟 1」輸入您的課文或主題，複製出來的指令會自動帶入喔！");
+        }
+        const previewEl = document.getElementById('promptPreview');
+        previewEl.value = buildPromptText();
+        previewEl.select();
+        previewEl.setSelectionRange(0, 99999);
+
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (err) {
+            copied = false;
+        }
+
+        if (copied) {
+            alert("✅ 已複製完整 AI 指令（包含您輸入的內容）！現在直接貼給 ChatGPT 或 Gemini 即可。");
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(previewEl.value).then(() => {
+                alert("✅ 已複製完整 AI 指令（包含您輸入的內容）！現在直接貼給 ChatGPT 或 Gemini 即可。");
+            }).catch(() => {
+                alert("⚠️ 瀏覽器限制自動複製，已幫您全選下方預覽框，請直接按 Ctrl+C 複製！");
+            });
+        } else {
+            alert("⚠️ 瀏覽器限制自動複製，已幫您全選下方預覽框，請直接按 Ctrl+C 複製！");
+        }
+    }
+
+    function clearInputs() {
+        document.getElementById('lessonInput').value = '';
+        document.getElementById('jsonInput').value = '';
+        updatePromptPreview();
+    }
+
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function initSession() {
+        shuffledPool = shuffleArray(scenarios.map((_, i) => i));
+        askedCount = 0;
+        totalStars = 0;
+        document.getElementById('quizActiveArea').style.display = 'block';
+        document.getElementById('finishBox').style.display = 'none';
+        drawNextScenario();
+    }
+
+    function drawNextScenario() {
+        if (shuffledPool.length === 0) {
+            document.getElementById('stagePill').textContent = `🏆 全部 ${scenarios.length} 關已完成！`;
+            document.getElementById('quizActiveArea').style.display = 'none';
+            document.getElementById('finishBox').style.display = 'block';
+            document.getElementById('finishScore').textContent = `⭐ 你總共獲得 ${totalStars} / ${scenarios.length * 2} 顆語用默契星！`;
+            return;
+        }
+        const idx = shuffledPool.pop();
+        currentSc = scenarios[idx];
+        askedCount++;
+        renderScenario();
+    }
+
+    function resetSample() {
+        scenarios = JSON.parse(JSON.stringify(defaultScenarios));
+        initSession();
+    }
+
+    function applyCustomData() {
+        try {
+            const parsed = JSON.parse(document.getElementById('jsonInput').value.trim());
+            if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
+            scenarios = parsed;
+            initSession();
+            alert("🎉 已成功套用您的語用回應模擬器！");
+        } catch {
+            alert("❌ JSON 格式不太對喔！請確認有完整複製從 [ 到 ] 的內容。");
+        }
+    }
+
+    function speakText(txt) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'zh-TW'; u.rate = 0.9;
+        speechSynthesis.speak(u);
+    }
+
+    function speakPartner(e) {
+        burstStars(e);
+        if (currentSc) speakText(currentSc.partnerSay);
+    }
+
+    function burstStars(e) {
+        if (!e) return;
+        const stars = ['⭐', '✨', '🌟'];
+        for (let i = 0; i < 6; i++) {
+            const s = document.createElement('span');
+            s.className = 'click-star';
+            s.textContent = stars[i % stars.length];
+            s.style.left = e.clientX + 'px';
+            s.style.top = e.clientY + 'px';
+            const a = Math.random() * Math.PI * 2;
+            const d = 25 + Math.random() * 40;
+            s.style.setProperty('--tx', Math.cos(a) * d + 'px');
+            s.style.setProperty('--ty', Math.sin(a) * d + 'px');
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 700);
+        }
+    }
+
+    function renderScenario() {
+        answeredThisRound = false;
+        const sc = currentSc;
+        document.getElementById('stagePill').textContent = `💬 第 ${askedCount} / ${scenarios.length} 關（不重複）：${sc.title}`;
+        document.getElementById('scorePill').textContent = `⭐ 語用默契星：${totalStars} 顆`;
+        document.getElementById('sceneDesc').textContent = sc.desc;
+        document.getElementById('partnerText').textContent = sc.partnerSay;
+        document.getElementById('myReplyRow').style.display = 'none';
+        document.getElementById('pragmaticBox').style.display = 'none';
+
+        const list = document.getElementById('replyList');
+        list.innerHTML = '';
+        sc.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'reply-btn';
+            btn.innerHTML = `<span>💬 ${opt.text}</span><span class="mini-audio" onclick="event.stopPropagation(); speakText('${opt.speak}')">🔊 聽</span>`;
+            btn.onclick = (e) => {
+                burstStars(e); speakText(opt.speak);
+                document.getElementById('myReplyRow').style.display = 'flex';
+                document.getElementById('myReplyText').textContent = opt.text;
+                document.querySelectorAll('.reply-btn').forEach(b => b.classList.remove('chosen-best', 'chosen-ok', 'chosen-bad'));
+                btn.classList.add(opt.level === 'best' ? 'chosen-best' : (opt.level === 'ok' ? 'chosen-ok' : 'chosen-bad'));
+                if (!answeredThisRound && opt.stars > 0) {
+                    totalStars += opt.stars; answeredThisRound = true;
+                    document.getElementById('scorePill').textContent = `⭐ 語用默契星：${totalStars} 顆`;
+                }
+                const pBox = document.getElementById('pragmaticBox');
+                pBox.style.display = 'block';
+                pBox.style.borderLeftColor = opt.level === 'best' ? '#22C55E' : (opt.level === 'ok' ? '#F59E0B' : '#EF4444');
+                const nextLabel = shuffledPool.length > 0 ? "前往下一關 ➡️ ⭐" : "查看總成績 🏆";
+                pBox.innerHTML = `<div style="font-size:1.08rem; font-weight:bold; margin-bottom:6px;">${opt.badge}</div><div>${opt.feedback}</div><button class="next-btn" onclick="nextScenario(event)">${nextLabel}</button>`;
+            };
+            list.appendChild(btn);
+        });
+    }
+
+    function nextScenario(e) { burstStars(e); drawNextScenario(); }
+    function restartSession(e) { burstStars(e); initSession(); }
+
+    updatePromptPreview();
+    initSession();
+</script>
+</body>
+</html>
